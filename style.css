@@ -60,6 +60,35 @@ html, body {
   font-weight: 600;
 }
 
+.notify-banner {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #FEF3C7;
+  border-bottom: 1px solid #FDE68A;
+  font-size: 13px;
+  color: #92400E;
+  line-height: 1.4;
+}
+
+.notify-banner-icon {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.notify-banner-close {
+  flex-shrink: 0;
+  margin-left: auto;
+  border: none;
+  background: none;
+  font-size: 14px;
+  color: #92400E;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
 #page-container {
   flex: 1;
   overflow-y: auto;
@@ -445,7 +474,15 @@ html, body {
   background: var(--gray-300);
 }
 
+.timer-card.transferred::before {
+  background: #8B5CF6;
+}
+
 .timer-card.completed {
+  opacity: 0.7;
+}
+
+.timer-card.transferred {
   opacity: 0.7;
 }
 
@@ -540,6 +577,12 @@ html, body {
   border-color: var(--danger);
   color: var(--danger);
   background: var(--danger-light);
+}
+
+.timer-action-btn.act-transfer {
+  border-color: #8B5CF6;
+  color: #8B5CF6;
+  background: #F5F3FF;
 }
 
 .timer-note-tag {
@@ -951,6 +994,17 @@ html, body {
   padding: 2px 8px;
   background: var(--danger-light);
   color: var(--danger);
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+.history-item .hi-completed-at {
+  display: inline-block;
+  margin-top: 6px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  background: var(--primary-light);
+  color: var(--primary);
   font-size: 12px;
   border-radius: 4px;
 }
