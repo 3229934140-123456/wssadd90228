@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>敷麻计时管家</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="app-header">
+    <h1 id="page-title">快捷开单</h1>
+  </header>
+
+  <main id="page-container">
+    <!-- 快捷开单 -->
+    <section id="page-quick" class="page active">
+      <div class="quick-step" id="quick-step-1">
+        <div class="step-label">第一步 · 识别顾客</div>
+        <div class="input-group">
+          <button class="btn-scan" id="btn-scan">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/></svg>
+            <span>扫腕带</span>
+          </button>
+          <div class="divider-text">或</div>
+          <div class="phone-input-wrap">
+            <input type="tel" id="input-phone" maxlength="4" placeholder="手机号后四位" inputmode="numeric" pattern="[0-9]*">
+            <button class="btn-confirm-sm" id="btn-search-phone">确认</button>
+          </div>
+        </div>
+        <div id="customer-preview" class="customer-preview" style="display:none">
+          <div class="preview-avatar" id="preview-avatar">王</div>
+          <div class="preview-info">
+            <div class="preview-name" id="preview-name">王女士</div>
+            <div class="preview-meta" id="preview-meta">2号房 · 上次敷麻30min无过敏</div>
+          </div>
+          <button class="btn-next-step" id="btn-next-2">下一步 →</button>
+        </div>
+      </div>
+
+      <div class="quick-step hidden" id="quick-step-2">
+        <div class="step-label">第二步 · 选择项目</div>
+        <div class="tag-grid" id="treatment-tags">
+          <button class="tag-btn" data-type="水光" data-duration="30">💧 水光</button>
+          <button class="tag-btn" data-type="光电" data-duration="25">⚡ 光电</button>
+          <button class="tag-btn" data-type="纹绣" data-duration="40">🖊️ 纹绣</button>
+          <button class="tag-btn" data-type="脱毛" data-duration="20">✨ 脱毛</button>
+          <button class="tag-btn" data-type="祛斑" data-duration="25">🔮 祛斑</button>
+          <button class="tag-btn" data-type="祛痘" data-duration="20">🧴 祛痘</button>
+        </div>
+      </div>
+
+      <div class="quick-step hidden" id="quick-step-3">
+        <div class="step-label">第三步 · 选择部位</div>
+        <div class="tag-grid" id="body-tags">
+          <button class="tag-btn" data-part="面部">面部</button>
+          <button class="tag-btn" data-part="唇部">唇部</button>
+          <button class="tag-btn" data-part="眼部">眼部</button>
+          <button class="tag-btn" data-part="腋下">腋下</button>
+          <button class="tag-btn" data-part="手臂">手臂</button>
+          <button class="tag-btn" data-part="腿部">腿部</button>
+          <button class="tag-btn" data-part="比基尼">比基尼</button>
+          <button class="tag-btn" data-part="背部">背部</button>
+        </div>
+      </div>
+
+      <div class="quick-step hidden" id="quick-step-4">
+        <div class="step-label">第四步 · 确认敷麻</div>
+        <div class="confirm-card">
+          <div class="confirm-row"><span>顾客</span><strong id="cf-customer">—</strong></div>
+          <div class="confirm-row"><span>项目</span><strong id="cf-treatment">—</strong></div>
+          <div class="confirm-row"><span>部位</span><strong id="cf-part">—</strong></div>
+          <div class="confirm-row"><span>建议时长</span><strong id="cf-duration">—</strong></div>
+          <div class="confirm-row">
+            <span>麻药品牌</span>
+            <select id="cf-brand">
+              <option value="复方利多卡因">复方利多卡因</option>
+              <option value="丙胺卡因">丙胺卡因</option>
+              <option value="EMLA">EMLA</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="confirm-row">
+            <span>自定义时长</span>
+            <div class="duration-adjust">
+              <button class="adj-btn" id="dur-minus">−</button>
+              <span id="dur-display">30</span>分钟
+              <button class="adj-btn" id="dur-plus">+</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn-start" id="btn-start-timer">开始敷麻计时</button>
+      </div>
+    </section>
+
+    <!-- 计时列表 -->
+    <section id="page-timers" class="page">
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="active">进行中</button>
+        <button class="filter-btn" data-filter="completed">已完成</button>
+        <button class="filter-btn" data-filter="all">全部</button>
+      </div>
+      <div id="timer-list" class="timer-list"></div>
+      <div id="timer-empty" class="empty-state">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#ccc" stroke-width="2"><circle cx="32" cy="32" r="28"/><path d="M32 18v16l10 6"/></svg>
+        <p>暂无敷麻计时</p>
+        <p class="sub">去快捷开单开始新计时</p>
+      </div>
+    </section>
+
+    <!-- 顾客卡片 -->
+    <section id="page-customers" class="page">
+      <div class="search-bar">
+        <input type="text" id="customer-search" placeholder="搜索顾客姓名或手机号后四位">
+      </div>
+      <div id="customer-list" class="customer-list"></div>
+      <div id="customer-empty" class="empty-state">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#ccc" stroke-width="2"><circle cx="32" cy="20" r="12"/><path d="M8 56c0-14 10-24 24-24s24 10 24 24"/></svg>
+        <p>暂无顾客记录</p>
+      </div>
+    </section>
+
+    <!-- 提醒中心 -->
+    <section id="page-reminders" class="page">
+      <div id="reminder-list" class="reminder-list"></div>
+      <div id="reminder-empty" class="empty-state">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#ccc" stroke-width="2"><path d="M32 8a20 20 0 0120 20v12l4 8H8l4-8V28A20 20 0 0132 8z"/><path d="M26 48a6 6 0 0012 0"/></svg>
+        <p>暂无提醒</p>
+        <p class="sub">敷麻到期时会自动推送提醒</p>
+      </div>
+    </section>
+
+    <!-- 个人记录 -->
+    <section id="page-records" class="page">
+      <div class="record-date-nav">
+        <button class="nav-arrow" id="prev-day">‹</button>
+        <span id="record-date">今日</span>
+        <button class="nav-arrow" id="next-day">›</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-completed">0</div>
+          <div class="stat-label">已完成</div>
+        </div>
+        <div class="stat-card warn">
+          <div class="stat-num" id="stat-overtime">0</div>
+          <div class="stat-label">超时</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-transferred">0</div>
+          <div class="stat-label">转交</div>
+        </div>
+      </div>
+      <div class="record-section-title">执行明细</div>
+      <div id="record-detail-list" class="record-detail-list"></div>
+      <div id="record-empty" class="empty-state">
+        <p>今日暂无执行记录</p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="tab-bar">
+    <button class="tab active" data-page="quick">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>开单</span>
+    </button>
+    <button class="tab" data-page="timers">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="9"/><path d="M12 9v5l3 2M12 2v3"/></svg>
+      <span>计时</span>
+    </button>
+    <button class="tab" data-page="customers">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-8 8-8s8 4 8 8"/></svg>
+      <span>顾客</span>
+    </button>
+    <button class="tab" data-page="reminders">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 017 7v5l2 3H3l2-3V9a7 7 0 017-7z"/><path d="M9 18a3 3 0 006 0"/></svg>
+      <span>提醒</span>
+    </button>
+    <button class="tab" data-page="records">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M7 2v4M17 2v4"/></svg>
+      <span>记录</span>
+    </button>
+  </nav>
+
+  <!-- 顾客详情弹窗 -->
+  <div id="modal-customer" class="modal" style="display:none">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-customer-content">
+      <div class="modal-header">
+        <h2 id="modal-cust-name">顾客详情</h2>
+        <button class="modal-close" id="modal-cust-close">✕</button>
+      </div>
+      <div id="modal-cust-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 备注弹窗 -->
+  <div id="modal-note" class="modal" style="display:none">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-note-content">
+      <div class="modal-header">
+        <h2>添加备注</h2>
+        <button class="modal-close" id="modal-note-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="note-textarea" rows="4" placeholder="记录敏感反应或其他备注..."></textarea>
+        <button class="btn-start" id="btn-save-note">保存备注</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提醒确认弹窗 -->
+  <div id="modal-reminder" class="modal" style="display:none">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-reminder-content">
+      <div class="reminder-alert-icon">🔔</div>
+      <div class="reminder-alert-title" id="reminder-alert-title">2号房 王女士 可揭麻</div>
+      <div class="reminder-alert-sub" id="reminder-alert-sub">敷麻已到时，请及时处理</div>
+      <div class="slide-confirm-wrap">
+        <div class="slide-track" id="slide-track">
+          <div class="slide-thumb" id="slide-thumb">→</div>
+          <span class="slide-label">滑动确认揭麻</span>
+        </div>
+      </div>
+      <button class="btn-extend" id="btn-extend-from-reminder">+5分钟 加时</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" style="display:none"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
